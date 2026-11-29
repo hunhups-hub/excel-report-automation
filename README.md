@@ -74,6 +74,16 @@ python main.py --input data --output report.xlsx   # 2) สร้างราย
 สร้างรายงานแล้ว: report.xlsx
 ```
 
+Sheet "สรุปรายเดือน" (ตารางและกราฟ):
+
+![สรุปรายเดือน](docs/summary-monthly.png)
+
+Sheet "สินค้าขายดี":
+
+![สินค้าขายดี](docs/top-products.png)
+
+ตัวเลขในตาราง:
+
 Sheet "สรุปรายเดือน":
 
 | เดือน | จำนวนชิ้น | ยอดขาย |
