@@ -1,7 +1,7 @@
 """สร้างข้อมูลยอดขายปลอมไว้ลองรัน
 
 ตัวอย่าง: python scripts/generate_sample_data.py --out data
-สร้างไฟล์ .csv และ .xlsx สลับกัน พร้อมไฟล์ที่มีปัญหา 2 ไฟล์ไว้ทดสอบระบบกันล่ม
+สร้างไฟล์ .csv และ .xlsx สลับกัน ไฟล์แบบร้านจริง 1 ไฟล์ และไฟล์ที่มีปัญหา 2 ไฟล์ไว้ทดสอบระบบกันล่ม
 """
 
 import argparse
@@ -50,6 +50,40 @@ def make_month(year: int, month: int, rng: random.Random, rows: int = 120) -> pd
     return pd.DataFrame(records)
 
 
+def write_real_shop_sample(out: Path) -> None:
+    """ไฟล์ยอดขายหน้าตาแบบร้านจริง ใช้ลองฟีเจอร์ที่ loader รองรับทั้งหมด
+
+    - มีหัวรายงานอยู่ข้างบน หัวตารางไม่ได้อยู่แถวแรก
+    - วันที่เป็น พ.ศ. แบบ วัน/เดือน/ปี
+    - ยอดมีลูกน้ำ "บาท" และ "฿"
+    - ไม่มีจำนวนต่อหน่วยและราคาต่อหน่วย มีแค่ยอดรวม
+    """
+    from openpyxl import Workbook
+
+    wb = Workbook()
+    ws = wb.active
+    ws.append(["ร้านสมชายเครื่องเขียน"])
+    ws.append(["รายงานยอดขายประจำเดือนกรกฎาคม 2569"])
+    ws.append([])
+    ws.append(["วันที่ขาย", "ชื่อรายการ", "ชิ้น", "ยอดรวม"])
+    rows = [
+        ("03/07/2569", "ยางลบ", 10, "150 บาท"),
+        ("05/07/2569", "กรรไกร", 2, "฿240"),
+        ("08/07/2569", "กาวแท่ง", 6, "180"),
+        ("10/07/2569", "ไส้ดินสอ", 12, "96 บาท"),
+        ("11/07/2569", "ลวดเย็บกระดาษ", 5, "1,200 บาท"),
+        ("12/07/2569", "ยางลบ", 4, "฿60"),
+        ("15/07/2569", "กรรไกร", 3, "1,050"),
+        ("18/07/2569", "กาวแท่ง", 8, 240),
+        ("22/07/2569", "ไส้ดินสอ", 20, "160 บาท"),
+        ("25/07/2569", "ลวดเย็บกระดาษ", 2, "฿480"),
+        ("30/07/2569", "ยางลบ", 15, "2,250 บาท"),
+    ]
+    for row in rows:
+        ws.append(list(row))
+    wb.save(out / "sales_2569_07_real_shop.xlsx")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="สร้างข้อมูลยอดขายตัวอย่าง")
     parser.add_argument("--out", default="data", help="โฟลเดอร์ปลายทาง (ค่าเริ่มต้น: data)")
@@ -84,6 +118,8 @@ def main() -> None:
             df.to_csv(out / f"{name}.csv", index=False, encoding="utf-8-sig")
         else:
             df.to_excel(out / f"{name}.xlsx", index=False)
+
+    write_real_shop_sample(out)
 
     # ไฟล์ที่มีปัญหา
     (out / "broken.xlsx").write_bytes(b"this is not a real excel file")
